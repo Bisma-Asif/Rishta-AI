@@ -56,7 +56,7 @@ export default function LandingPage() {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-2"
             >
-              <img src="/logo.jpeg" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
+              <img src="/logo-mark.png" alt="Rishta AI" className="w-11 h-11 rounded-xl object-contain" />
               <span className="text-2xl font-bold text-[#D70040]">Rishta AI</span>
             </motion.div>
             
@@ -99,6 +99,14 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
+              <motion.img
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5 }}
+                src="/logo.jpeg"
+                alt="Rishta AI"
+                className="w-40 h-40 lg:w-48 lg:h-48 object-contain rounded-3xl shadow-xl shadow-[#D70040]/15 mb-8"
+              />
               <h1 className="text-5xl lg:text-6xl mb-6 text-gray-900">
                 Find Your Perfect Match with{' '}
                 <span className="text-[#D70040]">AI</span>
@@ -166,6 +174,9 @@ export default function LandingPage() {
                 alt="Happy couple"
                 className="relative rounded-3xl shadow-2xl w-full h-[500px] object-cover"
               />
+              <div className="absolute -bottom-6 -left-4 sm:-left-6 bg-white rounded-2xl shadow-xl p-3 border border-pink-100">
+                <img src="/logo.jpeg" alt="Rishta AI" className="w-20 h-20 object-contain rounded-xl" />
+              </div>
             </motion.div>
           </div>
         </div>
@@ -274,7 +285,7 @@ export default function LandingPage() {
       <footer className="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <img src="/logo.jpeg" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
+            <img src="/logo-mark.png" alt="Rishta AI" className="w-11 h-11 rounded-xl object-contain" />
             <span className="text-xl font-bold">Rishta AI</span>
           </div>
           <p className="text-gray-400 mb-4">

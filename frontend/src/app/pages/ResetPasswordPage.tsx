@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
             transition={{ type: 'spring', duration: 0.6 }}
             src="/logo.jpeg"
             alt="Rishta AI"
-            className="w-24 h-24 object-contain rounded-2xl mb-4 mx-auto shadow-lg"
+            className="w-32 h-32 object-contain rounded-3xl mb-4 mx-auto shadow-lg shadow-[#D70040]/15"
           />
           <h1 className="text-3xl text-gray-900 mb-2">New Password</h1>
           <p className="text-gray-600">

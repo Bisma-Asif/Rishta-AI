@@ -12,7 +12,7 @@ export default function Navigation() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <img src="/logo.jpeg" alt="Rishta AI" className="w-9 h-9 rounded-xl object-contain" />
+              <img src="/logo-mark.png" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
               <span className="text-2xl font-bold text-primary">Rishta AI</span>
             </Link>
 

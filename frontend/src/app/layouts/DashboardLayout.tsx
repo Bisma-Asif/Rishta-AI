@@ -41,7 +41,7 @@ export default function DashboardLayout() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-red-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <img src="/logo.jpeg" alt="Rishta AI" className="w-14 h-14 rounded-2xl object-contain animate-pulse" />
+          <img src="/logo-mark.png" alt="Rishta AI" className="w-16 h-16 rounded-2xl object-contain animate-pulse" />
           <p className="text-sm text-gray-500">Loading Rishtaai...</p>
         </div>
       </div>
@@ -78,7 +78,7 @@ export default function DashboardLayout() {
         {/* Logo */}
         <div className="p-6 border-b border-gray-100">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.jpeg" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
+            <img src="/logo-mark.png" alt="Rishta AI" className="w-11 h-11 rounded-xl object-contain" />
             <span className="text-2xl font-bold text-[#D70040]">Rishtaai</span>
           </Link>
         </div>
@@ -161,7 +161,7 @@ export default function DashboardLayout() {
       <header className="lg:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-100 z-20 shadow-sm">
         <div className="flex items-center justify-between px-4 h-14">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.jpeg" alt="Rishta AI" className="w-8 h-8 rounded-lg object-contain" />
+            <img src="/logo-mark.png" alt="Rishta AI" className="w-9 h-9 rounded-lg object-contain" />
             <span className="text-xl font-bold text-[#D70040]">Rishtaai</span>
           </Link>
           <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export default function DashboardLayout() {
           >
             <div className="p-5 border-b">
               <Link to="/" className="flex items-center gap-2">
-                <img src="/logo.jpeg" alt="Rishta AI" className="w-9 h-9 rounded-lg object-contain" />
+                <img src="/logo-mark.png" alt="Rishta AI" className="w-10 h-10 rounded-lg object-contain" />
                 <span className="text-xl font-bold text-[#D70040]">Rishtaai</span>
               </Link>
             </div>
