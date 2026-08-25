@@ -106,7 +106,7 @@ export default function PublicProfilePage() {
               </div>
               <div className="flex flex-col gap-2 mb-2 items-end">
                 <Badge className="bg-rose-50 text-[#D70040] border-rose-100 flex items-center gap-1.5 px-3 py-1">
-                  <Star className="w-3.5 h-3.5 fill-[#D70040]" /> {profile.aiScore || 85}% Match
+                  <Star className="w-3.5 h-3.5 fill-[#D70040]" /> {profile.compatibilityScore ?? profile.aiScore ?? 0}% Match
                 </Badge>
                 {profile.verified && (
                   <Badge className="bg-green-50 text-green-700 border-green-100 flex items-center gap-1.5 px-3 py-1">
@@ -207,7 +207,7 @@ export default function PublicProfilePage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Match Score</span>
-                  <span className="text-sm font-bold text-rose-600">{profile.aiScore || 85}%</span>
+                  <span className="text-sm font-bold text-rose-600">{profile.compatibilityScore ?? profile.aiScore ?? 0}%</span>
                 </div>
               </div>
             </div>

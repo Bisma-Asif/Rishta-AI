@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { notificationApi } from '../services/api';
+import { ApiNotification } from '../types/api';
 import { Avatar } from '../components/Avatar';
 import { Badge } from '../components/ui/badge';
 import { toast } from 'sonner';
@@ -27,6 +29,34 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const { user, logout, loading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<ApiNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    notificationApi.getUnreadCount()
+      .then((res: any) => { if (res?.success) setUnreadCount(res.data?.count || 0); })
+      .catch(() => {});
+  }, [location.pathname]);
+
+  useEffect(() => { setNotifOpen(false); }, [location.pathname]);
+
+  const toggleNotifications = async () => {
+    const next = !notifOpen;
+    setNotifOpen(next);
+    if (next) {
+      try {
+        const res: any = await notificationApi.getAll();
+        if (res?.success) setNotifications(res.data?.notifications || []);
+      } catch { /* ignore */ }
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    setUnreadCount(0);
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+    try { await notificationApi.markAllRead(); } catch { /* ignore */ }
+  };
 
   // Auth guard — wait for session restore, then redirect if not logged in
   useEffect(() => {
@@ -164,11 +194,49 @@ export default function DashboardLayout() {
             <img src="/logo-mark.png" alt="Rishta AI" className="w-9 h-9 rounded-lg object-contain" />
             <span className="text-xl font-bold text-[#D70040]">Rishtaai</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <button className="relative p-2 rounded-full hover:bg-gray-100">
+          <div className="flex items-center gap-2 relative">
+            <button onClick={toggleNotifications} className="relative p-2 rounded-full hover:bg-gray-100">
               <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#D70040] rounded-full" />
+              {unreadCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 bg-[#D70040] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
+            {notifOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setNotifOpen(false)} />
+                <div className="absolute right-0 top-12 w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-100 z-20 overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                    <p className="font-bold text-sm text-gray-900">Notifications</p>
+                    {unreadCount > 0 && (
+                      <button onClick={handleMarkAllRead} className="text-xs text-[#D70040] font-semibold hover:underline">
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="py-10 text-center">
+                        <Bell className="w-8 h-8 text-gray-200 mx-auto mb-2" />
+                        <p className="text-sm text-gray-400">No notifications yet</p>
+                      </div>
+                    ) : notifications.map(n => (
+                      <div key={n._id} className={`px-4 py-3 border-b border-gray-50 last:border-0 ${!n.isRead ? 'bg-rose-50/50' : ''}`}>
+                        <div className="flex items-start gap-2">
+                          {!n.isRead && <span className="w-2 h-2 bg-[#D70040] rounded-full mt-1.5 flex-shrink-0" />}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-gray-800">{n.title}</p>
+                            <p className="text-xs text-gray-500 mt-0.5 break-words">{n.body}</p>
+                            <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-2 rounded-full hover:bg-gray-100"
@@ -234,7 +302,7 @@ export default function DashboardLayout() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 pb-16 lg:pb-0 min-h-screen">
+      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 pb-16 lg:pb-0 min-h-screen overflow-x-hidden">
         <Outlet />
       </main>
 

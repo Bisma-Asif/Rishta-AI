@@ -103,7 +103,7 @@ export default function AIMatchesPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-red-50 p-4 lg:p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-[#D70040] to-pink-500 rounded-xl flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-white" />
@@ -162,13 +162,13 @@ export default function AIMatchesPage() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="font-bold text-gray-900 cursor-pointer hover:text-[#D70040] transition-colors"
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-gray-900 truncate cursor-pointer hover:text-[#D70040] transition-colors"
                             onClick={() => navigate(`/app/profile/${match.matchedUser._id}`)}>
                             {match.matchedUser?.name}, {match.matchedUser?.age}
                           </h3>
-                          <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-0.5">
                             <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" />{match.matchedUser?.profession}</span>
                             <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{match.matchedUser?.city}</span>
                           </div>
@@ -201,19 +201,19 @@ export default function AIMatchesPage() {
                         </div>
                       )}
 
-                      <div className="flex gap-2 mt-3">
+                      <div className="flex flex-wrap gap-2 mt-3">
                         <button onClick={() => handleAIReport(match)}
-                          className="flex-1 flex items-center justify-center gap-1 py-2 border border-gray-200 rounded-xl text-xs text-gray-600 hover:border-[#D70040] hover:text-[#D70040] transition-colors">
-                          <BarChart3 className="w-3.5 h-3.5" /> AI Report
+                          className="flex-1 min-w-[104px] whitespace-nowrap flex items-center justify-center gap-1 py-2 border border-gray-200 rounded-xl text-xs text-gray-600 hover:border-[#D70040] hover:text-[#D70040] transition-colors">
+                          <BarChart3 className="w-3.5 h-3.5 flex-shrink-0" /> AI Report
                         </button>
                         <button onClick={() => handleStarInsight(match)}
-                          className="flex-1 flex items-center justify-center gap-1 py-2 border border-gray-200 rounded-xl text-xs text-gray-600 hover:border-[#D70040] hover:text-[#D70040] transition-colors">
-                          <Stars className="w-3.5 h-3.5 text-amber-500" /> Star Insight
+                          className="flex-1 min-w-[104px] whitespace-nowrap flex items-center justify-center gap-1 py-2 border border-gray-200 rounded-xl text-xs text-gray-600 hover:border-[#D70040] hover:text-[#D70040] transition-colors">
+                          <Stars className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" /> Star Insight
                         </button>
-                        <button 
-                          onClick={() => handleConnect(match)} 
+                        <button
+                          onClick={() => handleConnect(match)}
                           disabled={connecting === match._id || status !== 'none'}
-                          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 ${
+                          className={`flex-1 min-w-[104px] whitespace-nowrap flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 ${
                             isSent 
                               ? 'bg-gray-100 text-gray-500 cursor-not-allowed' 
                               : isReceived

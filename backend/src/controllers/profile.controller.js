@@ -48,7 +48,9 @@ const getProfile = async (req, res) => {
     const { attachConnectionStatus } = require('../utils/connection.utils');
     const [userWithStatus] = await attachConnectionStatus([user], req.user._id);
 
-    return success(res, { data: { user: userWithStatus } });
+    const compatibilityScore = await Match.findScoreBetweenUsers(req.user._id, req.params.userId);
+
+    return success(res, { data: { user: { ...userWithStatus, compatibilityScore } } });
   } catch (err) {
     return error(res, err.message, 500);
   }

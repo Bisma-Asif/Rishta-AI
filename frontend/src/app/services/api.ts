@@ -59,6 +59,14 @@ axiosInstance.interceptors.response.use(
       removeToken(); // Clear local state backup
       window.dispatchEvent(new CustomEvent('auth:session-expired'));
     }
+
+    // One silent retry for transient failures (server cold start, rate limits, 5xx)
+    const transient = !err.response || status === 429 || status >= 500;
+    if (transient && (!config.method || config.method === 'get') && !config._transientRetried) {
+      config._transientRetried = true;
+      await new Promise((r) => setTimeout(r, 1200));
+      return axiosInstance.request(config);
+    }
     return Promise.reject(err);
   }
 );

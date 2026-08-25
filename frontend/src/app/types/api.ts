@@ -20,6 +20,7 @@ export interface ApiUser {
   profileCompletion: number;
   profileViews: number;
   aiScore: number;
+  compatibilityScore?: number;
   role: 'user' | 'admin';
   isBlocked: boolean;
   isActive: boolean;

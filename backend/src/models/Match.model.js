@@ -109,9 +109,18 @@ const updateReportForPair = async (userId, targetUserId, fields) => {
   );
 };
 
+const findScoreBetweenUsers = async (userId, targetUserId) => {
+  const row = await queryOne(
+    'SELECT compatibility_score FROM matches WHERE user_id = ? AND matched_user_id = ? AND is_active = 1',
+    [userId, targetUserId]
+  );
+  return row ? row.compatibility_score : null;
+};
+
 module.exports = {
   findForUser,
   findOneByIdAndUser,
+  findScoreBetweenUsers,
   deactivateAllForUser,
   upsertOne,
   countForUser,
