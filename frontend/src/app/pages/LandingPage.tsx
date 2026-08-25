@@ -56,7 +56,7 @@ export default function LandingPage() {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-2"
             >
-              <Heart className="w-8 h-8 text-[#D70040] fill-[#D70040]" />
+              <img src="/logo.jpeg" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
               <span className="text-2xl font-bold text-[#D70040]">Rishta AI</span>
             </motion.div>
             
@@ -274,7 +274,7 @@ export default function LandingPage() {
       <footer className="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Heart className="w-6 h-6 text-[#D70040] fill-[#D70040]" />
+            <img src="/logo.jpeg" alt="Rishta AI" className="w-10 h-10 rounded-xl object-contain" />
             <span className="text-xl font-bold">Rishta AI</span>
           </div>
           <p className="text-gray-400 mb-4">

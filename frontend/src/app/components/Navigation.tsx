@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Heart, User, Compass, Sparkles, MessageCircle, Settings, TrendingUp, Bell } from 'lucide-react';
+import { User, Compass, Sparkles, MessageCircle, Settings, TrendingUp, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Avatar } from './Avatar';
 
@@ -12,7 +12,7 @@ export default function Navigation() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <Heart className="w-8 h-8 text-primary fill-primary" />
+              <img src="/logo.jpeg" alt="Rishta AI" className="w-9 h-9 rounded-xl object-contain" />
               <span className="text-2xl font-bold text-primary">Rishta AI</span>
             </Link>
 

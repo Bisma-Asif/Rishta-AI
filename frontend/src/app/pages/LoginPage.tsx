@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { Heart, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -46,14 +46,14 @@ export default function LoginPage() {
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <motion.div
+          <motion.img
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', duration: 0.6 }}
-            className="inline-flex items-center justify-center w-16 h-16 bg-[#D70040] rounded-full mb-4"
-          >
-            <Heart className="w-8 h-8 text-white fill-white" />
-          </motion.div>
+            src="/logo.jpeg"
+            alt="Rishta AI"
+            className="w-24 h-24 object-contain rounded-2xl mb-4 mx-auto shadow-lg"
+          />
           <h1 className="text-3xl text-gray-900 mb-2">Welcome Back</h1>
           <p className="text-gray-600">Log in to find your perfect match</p>
         </div>

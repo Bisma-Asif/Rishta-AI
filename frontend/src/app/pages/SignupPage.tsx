@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Heart, User, Calendar, MapPin, GraduationCap,
+  User, Calendar, MapPin, GraduationCap,
   Briefcase, Hash, Upload, Camera, CheckCircle,
   Shield, IdCard
 } from 'lucide-react';
@@ -180,14 +180,14 @@ export default function SignupPage() {
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <motion.div
+          <motion.img
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', duration: 0.5 }}
-            className="inline-flex items-center justify-center w-16 h-16 bg-[#D70040] rounded-2xl mb-4 shadow-lg shadow-[#D70040]/30"
-          >
-            <Heart className="w-8 h-8 text-white fill-white" />
-          </motion.div>
+            src="/logo.jpeg"
+            alt="Rishta AI"
+            className="w-24 h-24 object-contain rounded-2xl mb-4 mx-auto shadow-lg"
+          />
           <h1 className="text-3xl font-black text-gray-900">Join Rishtaai</h1>
           <p className="text-gray-500 mt-1">Find your perfect match with AI</p>
         </div>
