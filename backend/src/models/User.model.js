@@ -214,6 +214,9 @@ const create = async (data) => {
     verified: data.verified ?? false,
     verificationStatus: data.verificationStatus || 'unverified',
     verifiedAt: data.verifiedAt || null,
+    isActive: data.isActive ?? true,
+    isBlocked: data.isBlocked ?? false,
+    role: data.role || 'user',
     profileCompletion: data.profileCompletion ?? 40,
   };
 

@@ -8,7 +8,13 @@ const ensureAdmin = async () => {
   const adminPassword = process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD;
 
   const existing = await User.findByEmail(adminEmail);
-  if (existing) return { created: false, email: adminEmail };
+  if (existing) {
+    if (existing.role !== 'admin') {
+      await User.updateById(existing._id || existing.id, { role: 'admin' });
+      console.log(`👑 Admin role fixed for: ${adminEmail}`);
+    }
+    return { created: false, email: adminEmail };
+  }
 
   await User.create({
     name: 'Admin',
