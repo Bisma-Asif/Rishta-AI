@@ -26,8 +26,19 @@ const register = async (req, res) => {
     if (String(password).length < 6) {
       return error(res, 'Password kam az kam 6 characters ka hona chahiye.', 400);
     }
-    if (!req.files?.profilePhoto?.[0] || !req.files?.cnicFront?.[0] || !req.files?.cnicBack?.[0] || !req.files?.selfie?.[0]) {
-      return error(res, 'Profile photo, CNIC front/back aur selfie — chaar images zaroori hain.', 400);
+    if (!req.files?.profilePhoto?.[0]) {
+      return error(res, 'Profile photo zaroori hai.', 400);
+    }
+
+    // Identity verification (CNIC + selfie) is OPTIONAL — account ban jata hai,
+    // lekin Verified badge sirf verification ke baad milta hai.
+    const hasCnicNumber = Boolean(cnic && String(cnic).trim());
+    const hasCnicImages = Boolean(req.files?.cnicFront?.[0] && req.files?.cnicBack?.[0]);
+    const hasSelfie = Boolean(req.files?.selfie?.[0]);
+    const wantsVerification = hasCnicNumber || hasCnicImages || hasSelfie;
+    const verificationComplete = hasCnicNumber && hasCnicImages && hasSelfie;
+    if (wantsVerification && !verificationComplete) {
+      return error(res, 'Verification adhoora hai — CNIC number, front/back photos aur selfie (chaarON) bhejein, ya verification skip karein. Account bina verification ke bhi ban jayega, lekin Verified badge nahi milega.', 400);
     }
     // Age derived from DOB — 18+ mandatory
     const dobDate = new Date(dateOfBirth);
@@ -41,81 +52,89 @@ const register = async (req, res) => {
       return error(res, 'Email already registered.', 409);
     }
 
-    // ─── 3. CNIC format + uniqueness ───
-    if (!cnic) {
-      return error(res, 'CNIC number zaroori hai (e.g. 35201-1234567-1).', 400);
-    }
-    const normalizedCnic = User.normalizeCnic(cnic);
-    if (!isValidCnicFormat(normalizedCnic)) {
-      return error(res, 'CNIC number 13 digits ka hona chahiye (e.g. 35201-1234567-1).', 400);
-    }
-    const cnicOwner = await User.findByCnic(normalizedCnic);
-    if (cnicOwner) {
-      return error(res, 'Ye CNIC pehle se kisi aur account par registered hai. Har shakhs sirf aik account bana sakta hai.', 409);
+    // ─── 3. CNIC format + uniqueness (only when verifying) ───
+    let normalizedCnic = null;
+    if (wantsVerification) {
+      normalizedCnic = User.normalizeCnic(cnic);
+      if (!isValidCnicFormat(normalizedCnic)) {
+        return error(res, 'CNIC number 13 digits ka hona chahiye (e.g. 35201-1234567-1).', 400);
+      }
+      const cnicOwner = await User.findByCnic(normalizedCnic);
+      if (cnicOwner) {
+        return error(res, 'Ye CNIC pehle se kisi aur account par registered hai. Har shakhs sirf aik account bana sakta hai.', 409);
+      }
     }
 
-    const frontFile = req.files.cnicFront[0];
-    const backFile = req.files.cnicBack[0];
-    const selfieFile = req.files.selfie[0];
     const photoFile = req.files.profilePhoto[0];
 
-    // ─── 4. Upload images to R2 ───
-    const [photoUpload, frontUpload, backUpload, selfieUpload] = await Promise.all([
-      uploadPhotoToCloudinary(photoFile.buffer, photoFile.mimetype),
-      uploadCnicToCloudinary(frontFile.buffer, frontFile.mimetype),
-      uploadCnicToCloudinary(backFile.buffer, backFile.mimetype),
-      uploadPhotoToCloudinary(selfieFile.buffer, selfieFile.mimetype),
-    ]);
+    let frontUpload = null;
+    let backUpload = null;
+    let selfieUpload = null;
+    let extracted = null;
+    let faceResult = null;
 
-    // ─── 5. AI reads CNIC card data ───
-    let extracted;
-    try {
-      extracted = await extractCnicData(frontFile.buffer.toString('base64'), frontFile.mimetype);
-    } catch (aiErr) {
-      console.error('[Register] CNIC AI extraction failed:', aiErr.message);
-      return error(res, 'CNIC parha nahi ja saka. Behtar roshni mein saaf photo bhejein.', 422);
+    if (wantsVerification) {
+      const frontFile = req.files.cnicFront[0];
+      const backFile = req.files.cnicBack[0];
+      const selfieFile = req.files.selfie[0];
+
+      // ─── 4. Upload images to R2 ───
+      [frontUpload, backUpload, selfieUpload] = await Promise.all([
+        uploadCnicToCloudinary(frontFile.buffer, frontFile.mimetype),
+        uploadCnicToCloudinary(backFile.buffer, backFile.mimetype),
+        uploadPhotoToCloudinary(selfieFile.buffer, selfieFile.mimetype),
+      ]);
+
+      // ─── 5. AI reads CNIC card data ───
+      try {
+        extracted = await extractCnicData(frontFile.buffer.toString('base64'), frontFile.mimetype);
+      } catch (aiErr) {
+        console.error('[Register] CNIC AI extraction failed:', aiErr.message);
+        return error(res, 'CNIC parha nahi ja saka. Behtar roshni mein saaf photo bhejein.', 422);
+      }
+
+      if (!isValidCnicFormat(extracted.cnicNumber)) {
+        return error(res, `Card par CNIC number theek se parha nahi ja saka ("${extracted.cnicNumber}"). Saaf photo bhejein.`, 422);
+      }
+      // Card number must match the number user typed
+      if (extracted.cnicNumber !== normalizedCnic) {
+        return error(res, `CNIC number aapke diye hue number (${cnic}) se match nahi karta. Card par "${extracted.cnicNumber}" parha gaya.`, 422);
+      }
+
+      // Re-check uniqueness with the ACTUAL card number
+      const realOwner = await User.findByCnic(extracted.cnicNumber);
+      if (realOwner) {
+        return error(res, 'Ye CNIC pehle se kisi aur account par registered hai. Har shakhs sirf aik account bana sakta hai.', 409);
+      }
+
+      // ─── 6. Card data must match profile data ───
+      const mismatches = [];
+      if (compareNames(extracted.name, name) < 0.6) {
+        mismatches.push(`Naam match nahi hua (card par: "${extracted.name}", form mein: "${name}").`);
+      }
+      if (!compareDates(extracted.dateOfBirth, dateOfBirth)) {
+        mismatches.push(`Tareekh-e-paidaish match nahi hui (card par: ${extracted.dateOfBirth || '?'}, form mein: ${dateOfBirth}).`);
+      }
+      if (extracted.gender && gender && extracted.gender.toLowerCase() !== String(gender).toLowerCase()) {
+        mismatches.push('Gender CNIC ke mutabiq nahi hai.');
+      }
+      if (mismatches.length > 0) {
+        return error(res, `CNIC data aapke form se match nahi hua. ${mismatches.join(' ')}`, 422);
+      }
+
+      // ─── 7. Face verification: CNIC card photo vs live selfie ───
+      faceResult = await compareFaces(
+        { base64: frontFile.buffer.toString('base64'), mimeType: frontFile.mimetype },
+        { base64: selfieFile.buffer.toString('base64'), mimeType: selfieFile.mimetype }
+      );
+      if (!faceResult.verified) {
+        console.warn('[Register] Face verification failed:', faceResult.message, faceResult.similarity);
+        return error(res, `Face verification fail ho gayi: ${faceResult.message} Selfie aur CNIC wale shakhs aik hi hone chahiye.`, 422);
+      }
     }
 
-    if (!isValidCnicFormat(extracted.cnicNumber)) {
-      return error(res, `Card par CNIC number theek se parha nahi ja saka ("${extracted.cnicNumber}"). Saaf photo bhejein.`, 422);
-    }
-    // Card number must match the number user typed
-    if (extracted.cnicNumber !== normalizedCnic) {
-      return error(res, `CNIC number aapke diye hue number (${cnic}) se match nahi karta. Card par "${extracted.cnicNumber}" parha gaya.`, 422);
-    }
-
-    // Re-check uniqueness with the ACTUAL card number
-    const realOwner = await User.findByCnic(extracted.cnicNumber);
-    if (realOwner) {
-      return error(res, 'Ye CNIC pehle se kisi aur account par registered hai. Har shakhs sirf aik account bana sakta hai.', 409);
-    }
-
-    // ─── 6. Card data must match profile data ───
-    const mismatches = [];
-    if (compareNames(extracted.name, name) < 0.6) {
-      mismatches.push(`Naam match nahi hua (card par: "${extracted.name}", form mein: "${name}").`);
-    }
-    if (!compareDates(extracted.dateOfBirth, dateOfBirth)) {
-      mismatches.push(`Tareekh-e-paidaish match nahi hui (card par: ${extracted.dateOfBirth || '?'}, form mein: ${dateOfBirth}).`);
-    }
-    if (extracted.gender && gender && extracted.gender.toLowerCase() !== String(gender).toLowerCase()) {
-      mismatches.push('Gender CNIC ke mutabiq nahi hai.');
-    }
-    if (mismatches.length > 0) {
-      return error(res, `CNIC data aapke form se match nahi hua. ${mismatches.join(' ')}`, 422);
-    }
-
-    // ─── 7. Face verification: CNIC card photo vs live selfie ───
-    const faceResult = await compareFaces(
-      { base64: frontFile.buffer.toString('base64'), mimeType: frontFile.mimetype },
-      { base64: selfieFile.buffer.toString('base64'), mimeType: selfieFile.mimetype }
-    );
-    if (!faceResult.verified) {
-      console.warn('[Register] Face verification failed:', faceResult.message, faceResult.similarity);
-      return error(res, `Face verification fail ho gayi: ${faceResult.message} Selfie aur CNIC wale shakhs aik hi hone chahiye.`, 422);
-    }
-
-    // ─── 8. Create verified account ───
+    // ─── 8. Create account (verified only if CNIC + face passed) ───
+    const photoUpload = await uploadPhotoToCloudinary(photoFile.buffer, photoFile.mimetype);
     const hashed = await User.hashPassword(password);
     const user = await User.create({
       email, password: hashed, name, dateOfBirth, age, gender, religion, city, country,
@@ -123,16 +142,16 @@ const register = async (req, res) => {
       interests: Array.isArray(interests) ? interests : (interests || '').split(',').map(s => s.trim()).filter(Boolean),
       familyBackground, bio,
       profilePhoto: photoUpload.secure_url,
-      selfieImageUrl: selfieUpload.secure_url,
-      cnicNumber: extracted.cnicNumber,
-      cnicImageUrl: frontUpload.secure_url,
-      cnicFrontUrl: frontUpload.secure_url,
-      cnicBackUrl: backUpload.secure_url,
-      cnicVerified: true,
-      verified: true,
-      verificationStatus: 'verified',
-      verifiedAt: new Date().toISOString(),
-      profileCompletion: 70,
+      selfieImageUrl: selfieUpload ? selfieUpload.secure_url : null,
+      cnicNumber: extracted ? extracted.cnicNumber : null,
+      cnicImageUrl: frontUpload ? frontUpload.secure_url : null,
+      cnicFrontUrl: frontUpload ? frontUpload.secure_url : null,
+      cnicBackUrl: backUpload ? backUpload.secure_url : null,
+      cnicVerified: Boolean(extracted),
+      verified: wantsVerification,
+      verificationStatus: wantsVerification ? 'verified' : 'unverified',
+      verifiedAt: wantsVerification ? new Date().toISOString() : null,
+      profileCompletion: wantsVerification ? 70 : 55,
     });
 
     const { accessToken } = sendTokens(res, user._id);
@@ -140,7 +159,9 @@ const register = async (req, res) => {
 
     return success(res, {
       data: { user: user.toPublicProfile(), accessToken },
-    }, 'Account created & identity verified! 🎉', 201);
+    }, wantsVerification
+      ? 'Account created & identity verified! 🎉'
+      : 'Account created! Verified badge ke liye Settings → Face Verify se identity verify karein.', 201);
   } catch (err) {
     return error(res, err.message, 500);
   }

@@ -119,6 +119,9 @@ export default function SignupPage() {
       if (formData.password.length < 6) return 'Password must be at least 6 characters';
     }
     if (current === 4) {
+      // Verification optional hai — validation sirf tab jab user ne kuch fill kiya ho
+      const started = Boolean(formData.cnic.trim() || cnicFront || cnicBack || selfie);
+      if (!started) return null;
       const digits = formData.cnic.replace(/\D/g, '');
       if (digits.length !== 13) return 'CNIC must be exactly 13 digits (e.g. 35201-1234567-1)';
       if (!cnicFront) return 'CNIC front side photo is required';
@@ -136,6 +139,8 @@ export default function SignupPage() {
   const prevStep = () => { if (step > 1) setStep(step - 1); };
 
   const [step, setStep] = useState(1);
+
+  const isVerifying = Boolean(formData.cnic.trim() || cnicFront || cnicBack || selfie);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -157,7 +162,7 @@ export default function SignupPage() {
       
       const interests = formData.interests.split(',').map(i => i.trim()).filter(Boolean);
       data.append('interests', JSON.stringify(interests));
-      data.append('cnic', formData.cnic);
+      if (isVerifying) data.append('cnic', formData.cnic);
 
       if (profilePhoto) data.append('profilePhoto', profilePhoto);
       if (cnicFront) data.append('cnicFront', cnicFront);
@@ -165,10 +170,14 @@ export default function SignupPage() {
       if (selfie) data.append('selfie', selfie);
 
       await signup(data as any);
-      toast.success('Account created & identity verified! Welcome to Rishtaai 🎉');
+      toast.success(
+        isVerifying
+          ? 'Account created & identity verified! Welcome to Rishtaai 🎉'
+          : 'Account created! Welcome to Rishtaai 🎉 (Verified badge ke liye Settings → Face Verify)'
+      );
       navigate('/app');
     } catch (err: any) {
-      toast.error(err.message || 'Verification failed — please check your documents');
+      toast.error(err.message || 'Account creation failed — please try again');
     } finally {
       setLoading(false);
     }
@@ -414,31 +423,33 @@ export default function SignupPage() {
 
 
 
-              {/* ─── Step 4: Identity Verification ─── */}
+              {/* ─── Step 4: Identity Verification (Optional) ─── */}
               {step === 4 && (
                 <div className="space-y-4">
                   <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex gap-3">
                     <Shield className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
                     <p className="text-xs text-gray-600 leading-relaxed">
-                      Aik CNIC = aik account. Aapka CNIC number, naam aur tareekh-e-paidaish card se AI ke zariye verify hongi,
-                      aur selfie aapke CNIC photo se match ki jayegi. Documents sirf verification ke liye save hote hain.
+                      <span className="font-semibold text-gray-800">Verification optional hai.</span> Account bina
+                      verify bhi ban jayega, lekin <span className="font-semibold">Verified badge</span> sirf
+                      verification ke baad milega. Aap baad mein bhi Settings → Face Verify se verify kar sakte hain.
+                      Aik CNIC = aik account. Documents sirf verification ke liye save hote hain.
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>CNIC Number *</Label>
+                    <Label>CNIC Number <span className="text-gray-400 font-normal text-xs">(optional)</span></Label>
                     <div className="relative">
                       <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <Input placeholder="35201-1234567-1" value={formData.cnic}
                         onChange={e => handleChange('cnic', e.target.value)}
-                        className="pl-9 bg-gray-50 border-gray-200" required />
+                        className="pl-9 bg-gray-50 border-gray-200" />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { key: 'front', label: 'CNIC Front *', file: cnicFront, preview: frontPreview, setFile: setCnicFront },
-                      { key: 'back', label: 'CNIC Back *', file: cnicBack, preview: backPreview, setFile: setCnicBack },
+                      { key: 'front', label: 'CNIC Front', file: cnicFront, preview: frontPreview, setFile: setCnicFront },
+                      { key: 'back', label: 'CNIC Back', file: cnicBack, preview: backPreview, setFile: setCnicBack },
                     ].map(({ key, label, file, preview, setFile }) => (
                       <div key={key} className="space-y-1.5">
                         <Label>{label}</Label>
@@ -461,7 +472,7 @@ export default function SignupPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Live Selfie * <span className="text-gray-400 font-normal text-xs">(CNIC photo se match hogi)</span></Label>
+                    <Label>Live Selfie <span className="text-gray-400 font-normal text-xs">(CNIC photo se match hogi)</span></Label>
                     <div className="flex items-center gap-4">
                       <button type="button"
                         onClick={() => document.getElementById('selfie-input')?.click()}
@@ -506,9 +517,9 @@ export default function SignupPage() {
                     onClick={handleSubmit as any}
                   >
                     {loading ? (
-                      <>Verifying documents... (up to 1 min)</>
+                      <>{isVerifying ? 'Verifying documents... (up to 1 min)' : 'Creating account...'}</>
                     ) : (
-                      <>🪪 Verify & Create Account</>
+                      <>{isVerifying ? '🪪 Verify & Create Account' : 'Create Account (Skip Verification)'}</>
                     )}
                   </Button>
                 )}
