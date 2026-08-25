@@ -9,6 +9,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const db = require('./src/config/db');
+const { ensureAdmin } = require('./src/seeder/ensureAdmin');
 const { initSocket } = require('./src/config/socket');
 const { globalLimiter } = require('./src/middleware/rateLimiter.middleware');
 
@@ -26,11 +27,13 @@ const notificationRoutes = require('./src/routes/notification.routes');
 const reportRoutes = require('./src/routes/report.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 
-// Connect to Cloudflare D1 (also auto-creates the schema)
-db.init().catch((err) => {
-  console.error('❌ D1 init failed:', err.message);
-  process.exit(1);
-});
+// Connect to Cloudflare D1 (also auto-creates the schema), then make sure an admin exists
+db.init()
+  .then(() => ensureAdmin())
+  .catch((err) => {
+    console.error('❌ D1 init failed:', err.message);
+    process.exit(1);
+  });
 
 const app = express();
 const server = http.createServer(app);
