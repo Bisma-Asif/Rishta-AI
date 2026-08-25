@@ -99,14 +99,6 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <motion.img
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5 }}
-                src="/logo.jpeg"
-                alt="Rishta AI"
-                className="w-40 h-40 lg:w-48 lg:h-48 object-contain rounded-3xl shadow-xl shadow-[#D70040]/15 mb-8"
-              />
               <h1 className="text-5xl lg:text-6xl mb-6 text-gray-900">
                 Find Your Perfect Match with{' '}
                 <span className="text-[#D70040]">AI</span>
