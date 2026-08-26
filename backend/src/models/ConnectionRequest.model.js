@@ -10,15 +10,18 @@ const safeParse = (v, f) => {
   try { return typeof v === 'string' ? JSON.parse(v) : v; } catch { return f; }
 };
 
-const mapRow = (row) => ({
-  _id: row.id,
-  fromUser: row.from_user,
-  toUser: row.to_user,
-  status: row.status,
-  message: row.message,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const mapRow = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    fromUser: row.from_user,
+    toUser: row.to_user,
+    status: row.status,
+    message: row.message,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 const create = async ({ fromUser, toUser, message, status = 'pending' }) => {
   const id = newId();

@@ -14,20 +14,23 @@ const safeParse = (value, fallback) => {
   try { return typeof value === 'string' ? JSON.parse(value) : value; } catch { return fallback; }
 };
 
-const mapRow = (row) => ({
-  _id: row.id,
-  user: row.user_id,
-  matchedUser: row.matched_user_id,
-  compatibilityScore: row.compatibility_score,
-  aiInsights: safeParse(row.ai_insights, null),
-  matchReasons: safeParse(row.match_reasons, []),
-  report: row.report,
-  isActive: !!row.is_active,
-  generatedAt: row.generated_at,
-  expiresAt: row.expires_at,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const mapRow = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    user: row.user_id,
+    matchedUser: row.matched_user_id,
+    compatibilityScore: row.compatibility_score,
+    aiInsights: safeParse(row.ai_insights, null),
+    matchReasons: safeParse(row.match_reasons, []),
+    report: row.report,
+    isActive: !!row.is_active,
+    generatedAt: row.generated_at,
+    expiresAt: row.expires_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 /** Attach public profile of the matched user (Mongoose "populate" equivalent). */
 const withPopulatedUser = async (match) => {

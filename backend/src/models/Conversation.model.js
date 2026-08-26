@@ -13,18 +13,21 @@ const safeParse = (v, f) => {
   try { return typeof v === 'string' ? JSON.parse(v) : v; } catch { return f; }
 };
 
-const mapRow = (row) => ({
-  _id: row.id,
-  participants: [row.user_a, row.user_b],
-  connectionRequest: row.connection_request_id,
-  lastMessage: row.last_message,
-  lastMessageTime: row.last_message_time,
-  lastMessageBy: row.last_message_by,
-  unreadCount: safeParse(row.unread_count, {}),
-  isActive: !!row.is_active,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const mapRow = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    participants: [row.user_a, row.user_b],
+    connectionRequest: row.connection_request_id,
+    lastMessage: row.last_message,
+    lastMessageTime: row.last_message_time,
+    lastMessageBy: row.last_message_by,
+    unreadCount: safeParse(row.unread_count, {}),
+    isActive: !!row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 const create = async ({ participants, connectionRequest }) => {
   const id = newId();

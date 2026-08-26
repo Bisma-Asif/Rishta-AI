@@ -10,19 +10,22 @@ const safeParse = (v, f) => {
   try { return typeof v === 'string' ? JSON.parse(v) : v; } catch { return f; }
 };
 
-const mapRow = (row) => ({
-  _id: row.id,
-  conversation: row.conversation_id,
-  sender: row.sender_id,
-  text: row.text,
-  mediaUrl: row.media_url,
-  mediaType: row.media_type || 'text',
-  seenBy: safeParse(row.seen_by, []),
-  deliveredTo: safeParse(row.delivered_to, []),
-  isDeleted: !!row.is_deleted,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const mapRow = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    conversation: row.conversation_id,
+    sender: row.sender_id,
+    text: row.text,
+    mediaUrl: row.media_url,
+    mediaType: row.media_type || 'text',
+    seenBy: safeParse(row.seen_by, []),
+    deliveredTo: safeParse(row.delivered_to, []),
+    isDeleted: !!row.is_deleted,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 const create = async ({ conversation, sender, text, mediaType = 'text', mediaUrl, deliveredTo = [], seenBy = [], createdAt }) => {
   const id = newId();

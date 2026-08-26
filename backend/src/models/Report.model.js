@@ -5,19 +5,22 @@
 const { query, queryOne, newId, nowISO } = require('../config/db');
 const User = require('./User.model');
 
-const mapRow = (row) => ({
-  _id: row.id,
-  reportedBy: row.reported_by,
-  reportedUser: row.reported_user,
-  reason: row.reason,
-  description: row.description,
-  status: row.status,
-  adminNote: row.admin_note,
-  resolvedBy: row.resolved_by,
-  resolvedAt: row.resolved_at,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const mapRow = (row) => {
+  if (!row) return null;
+  return {
+    _id: row.id,
+    reportedBy: row.reported_by,
+    reportedUser: row.reported_user,
+    reason: row.reason,
+    description: row.description,
+    status: row.status,
+    adminNote: row.admin_note,
+    resolvedBy: row.resolved_by,
+    resolvedAt: row.resolved_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 const create = async ({ reportedBy, reportedUser, reason, description }) => {
   const id = newId();
