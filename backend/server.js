@@ -113,10 +113,10 @@ app.use((err, req, res, next) => {
 });
 
 // ── Start Server ────────────────────────────────────────────
-// const PORT = process.env.PORT || 5000;
-// server.listen(PORT, () => {
-//   console.log(`\n💍 Rishtaai Backend running on http://localhost:${PORT}`);
-//   console.log(`📦 Environment: ${process.env.NODE_ENV}`);
-// });
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`\n💍 Rishtaai Backend running on http://localhost:${PORT}`);
+  console.log(`📦 Environment: ${process.env.NODE_ENV}`);
+});
 
 module.exports = server;
